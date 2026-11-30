@@ -5,6 +5,7 @@ Smoke tests for primary modules and user-facing flows (mocked HTTP where needed)
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 import pandas as pd
@@ -56,7 +57,7 @@ def test_single_molecule_combustion_delta_g_numeric():
         norms.append(n)
     dg = pr.delta_g_multi_product(r, norms, a, b)
     assert isinstance(dg, float)
-    assert dg == dg  # not NaN
+    assert math.isfinite(dg)
 
 
 def test_invalid_smiles_graceful_askcos_wrapper():

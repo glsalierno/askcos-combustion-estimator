@@ -4,7 +4,6 @@ import argparse
 import logging
 from ast import literal_eval
 from pathlib import Path
-from typing import List
 
 import pandas as pd
 from rdkit import Chem
@@ -23,7 +22,7 @@ def main() -> None:
     )
     parser.add_argument("--log-file", type=Path, help="Also append logs to this file.")
     args = parser.parse_args()
-    handlers: List[logging.Handler] = [logging.StreamHandler()]
+    handlers: list[logging.Handler] = [logging.StreamHandler()]
     if args.log_file:
         try:
             handlers.append(logging.FileHandler(args.log_file, encoding="utf-8"))
@@ -58,7 +57,14 @@ def main() -> None:
                 product_smiles = product.get("outcome", "")
                 if product_smiles:
                     unique_smiles.add(product_smiles)
-        except Exception as e:
+        except (
+            ValueError,
+            SyntaxError,
+            TypeError,
+            AttributeError,
+            MemoryError,
+            RecursionError,
+        ) as e:
             logger.warning("Could not parse product SMILES (%s)", type(e).__name__)
             continue
 
@@ -79,7 +85,12 @@ def main() -> None:
                 delta_gf_data.append({"smiles": smiles, "delta_gf": delta_gf_kcal_mol})
             else:
                 logger.warning("Delta Gf unavailable for SMILES %r", smiles)
-        except Exception as e:
+        except (
+            ValueError,
+            TypeError,
+            KeyError,
+            ArithmeticError,
+        ) as e:  # thermo: unknown id -> ValueError
             logger.warning(
                 "Delta Gf lookup failed for SMILES %r (%s)", smiles, type(e).__name__
             )

@@ -7,14 +7,14 @@
 > ⚠️ **Requires a fully operational local ASKCOS instance**
 > This method calls the ASKCOS API. You must install and run ASKCOS (see [Installation](#installation)) before using the estimator.
 
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![CI](https://github.com/glsalierno/askcos-combustion-estimator/actions/workflows/ci.yml/badge.svg)](https://github.com/glsalierno/askcos-combustion-estimator/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/badge/coverage-60%25-yellowgreen.svg)](https://github.com/glsalierno/askcos-combustion-estimator/actions/workflows/ci.yml)
 
 **Coverage:** CI prints **pytest-cov** totals and uploads **`coverage.xml`** (artifact **`coverage-xml-py311`**, Python 3.11 job). The badge reflects the approximate **branch-aware** total from `pytest --cov=.` over measured modules (refresh the **60%** label if it changes by several points). HTML report locally: **`pytest --cov=. --cov-config=.coveragerc --cov-report=html`**.
 
-Continuous integration runs **pytest** on Python **3.10** and **3.11**; optional **pre-commit** hooks are described below and in [CONTRIBUTING.md](CONTRIBUTING.md).
+Continuous integration runs **pytest** on Python **3.11**, **3.12**, **3.13** and **3.14**; optional **pre-commit** hooks are described below and in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Release v2.0.0
 
@@ -45,7 +45,7 @@ where ΔG<sub>f</sub>(O₂) = 0 kcal/mol under standard conditions.
 
 ## System Requirements
 
-- **Python:** version 3.8 or higher.
+- **Python:** version 3.11 or higher (CI tests 3.11–3.14).
 - **Dependencies:** Install with `pip install -r requirements.txt`. Required packages include `requests`, `pandas`, `rdkit`, and `thermo`, among others (see `requirements.txt`).
 - **ASKCOS (required):** A **local** ASKCOS API server must be running so this package can call `http://<host>/api/forward/call-sync` (default base URL `http://0.0.0.0`). Deployment is typically via **Docker**. Plan for **at least ~8 GB RAM** for the ASKCOS stack on a workstation (more for large batches or concurrent jobs).
 - **Upstream guides:** [**ASKCOS on GitHub**](https://github.com/ASKCOS/askcos) — official installation and deployment documentation; this repo also includes [ASKCOS_INSTALLATION.md](ASKCOS_INSTALLATION.md) with project-specific notes.

@@ -13,7 +13,7 @@ repos:
       - id: check-added-large-files
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.9.10
+    rev: v0.17.6
     hooks:
       - id: ruff
         args: [--fix]
@@ -24,7 +24,7 @@ repos:
       - id: vulture
         name: vulture (dead code ≥80%)
         language: python
-        additional_dependencies: [vulture==2.11]
+        additional_dependencies: [vulture==2.16]
         entry: vulture
         args:
           - .
