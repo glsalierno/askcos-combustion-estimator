@@ -15,24 +15,23 @@ import math
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import pandas as pd  # noqa: E402
+import matplotlib.pyplot as plt
+import pandas as pd
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-import process_reactivity_oxygen as pr  # noqa: E402
-
+import process_reactivity_oxygen as pr
 
 # ΔG°comb (kJ/mol), standard-state conventions as in typical chemistry tables;
 # negative values = spontaneous combustion. Replace with peer-reviewed sources.
-BENCHMARK_MOLECULES: List[Dict[str, Any]] = [
+BENCHMARK_MOLECULES: list[dict[str, Any]] = [
     {"smiles": "C", "name": "methane", "delta_g_comb_exp_kj_per_mol": -818.0},
     {"smiles": "CC", "name": "ethane", "delta_g_comb_exp_kj_per_mol": -1468.0},
     {"smiles": "CCC", "name": "propane", "delta_g_comb_exp_kj_per_mol": -2044.0},
@@ -67,7 +66,7 @@ def _pathway_looks_like_full_combustion(pathway: str) -> bool:
 
 def predicted_delta_g_from_iterative_csv(
     df: pd.DataFrame,
-) -> Tuple[Optional[float], str]:
+) -> tuple[float | None, str]:
     """
     Pick cumulative ΔG (kJ/mol) from iterative output: prefer highest-probability
     pathway that appears to reach CO₂ + H₂O; otherwise best-effort highest probability.
@@ -88,14 +87,14 @@ def predicted_delta_g_from_iterative_csv(
 
 
 def run_benchmark(
-    molecules: List[Dict[str, Any]],
+    molecules: list[dict[str, Any]],
     *,
     askcos_url: str,
     max_depth: int,
     prob_threshold: float,
     combine_products: bool,
 ) -> pd.DataFrame:
-    rows_out: List[Dict[str, Any]] = []
+    rows_out: list[dict[str, Any]] = []
     with tempfile.TemporaryDirectory(dir=REPO_ROOT) as tmp:
         tmp_path = Path(tmp)
         for entry in molecules:
@@ -137,7 +136,7 @@ def run_benchmark(
     return pd.DataFrame(rows_out)
 
 
-def _mae_rmse(errors: List[float]) -> Tuple[float, float]:
+def _mae_rmse(errors: list[float]) -> tuple[float, float]:
     clean = [e for e in errors if not math.isnan(e)]
     if not clean:
         return float("nan"), float("nan")

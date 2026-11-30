@@ -7,21 +7,20 @@ from __future__ import annotations
 import argparse
 import re
 from pathlib import Path
-from typing import List, Optional, Tuple
 
 import matplotlib.pyplot as plt
 import networkx as nx
 import pandas as pd
 
 
-def parse_pathway_segments(pathway_str: str) -> List[str]:
+def parse_pathway_segments(pathway_str: str) -> list[str]:
     """Split pathway on arrows (whitespace-tolerant)."""
     if not pathway_str or not str(pathway_str).strip():
         return []
     return [p.strip() for p in re.split(r"\s*->\s*", str(pathway_str)) if p.strip()]
 
 
-def pathway_to_graph(pathway_str: str) -> Tuple[nx.DiGraph, dict]:
+def pathway_to_graph(pathway_str: str) -> tuple[nx.DiGraph, dict]:
     """Build a directed path graph; node keys n0, n1, ..."""
     segments = parse_pathway_segments(pathway_str)
     G = nx.DiGraph()
@@ -41,7 +40,7 @@ def render_pathway_png(
     cumulative_delta_g_kj_per_mol: float,
     out_path: Path,
     *,
-    title: Optional[str] = None,
+    title: str | None = None,
 ) -> None:
     """Render a single pathway as a horizontal directed graph; save PNG."""
     G, labels = pathway_to_graph(pathway_str)
@@ -90,9 +89,9 @@ def sanitize_filename(s: str) -> str:
 def visualize_from_csv(
     csv_path: Path,
     out_dir: Path,
-    filter_smiles: Optional[str] = None,
+    filter_smiles: str | None = None,
     first_only: bool = False,
-) -> List[Path]:
+) -> list[Path]:
     """
     Read iterative CSV; write one PNG per row (or first row per original_smiles if first_only).
     Returns list of written paths.
@@ -108,7 +107,7 @@ def visualize_from_csv(
         raise ValueError(f"CSV must contain columns: {required}")
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    written: List[Path] = []
+    written: list[Path] = []
     seen_orig: set[str] = set()
     row_idx = 0
 
@@ -132,7 +131,7 @@ def visualize_from_csv(
     return written
 
 
-def main(argv: Optional[List[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(
         description="Visualize iterative pathway CSV as network graphs."
     )

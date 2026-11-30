@@ -138,3 +138,40 @@ def test_balance_multi_benzene_to_co2_water():
     a, b = bal
     assert a == pytest.approx(7.5)
     assert b == pytest.approx(0.0)
+
+
+def test_smiles_helpers_handle_non_string_input():
+    """RDKit raises TypeError for non-str input; the helpers report it instead of crashing."""
+    assert pr.validate_smiles(None) is False
+    assert pr.normalize_smiles(None) is None
+    assert pr.normalize_smiles("%%%not_a_smiles%%%") is None
+
+
+def test_gf_unknown_species_returns_none():
+    """thermo raises ValueError for an identifier it cannot resolve."""
+    assert pr._gf_j_per_mol("C1CC") is None
+
+
+def test_gf_nan_is_treated_as_missing(monkeypatch):
+    """A NaN Gibbs energy must not leak into the reaction energy."""
+
+    class _NanChemical:
+        Gf = float("nan")
+
+        def __init__(self, _smiles):
+            pass
+
+    monkeypatch.setattr(pr, "Chemical", _NanChemical)
+    assert pr._gf_j_per_mol("CCO") is None
+
+
+def test_unexpected_errors_are_not_swallowed(monkeypatch):
+    """Only the expected lookup errors are caught; real bugs still surface."""
+
+    class _BrokenChemical:
+        def __init__(self, _smiles):
+            raise RuntimeError("boom")
+
+    monkeypatch.setattr(pr, "Chemical", _BrokenChemical)
+    with pytest.raises(RuntimeError):
+        pr._gf_j_per_mol("CCO")

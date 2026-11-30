@@ -11,10 +11,11 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import math
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Tuple, Union
+from typing import Any
 
 import pandas as pd
 import requests
@@ -44,31 +45,39 @@ def validate_smiles(smiles: str) -> bool:
     try:
         mol = Chem.MolFromSmiles(smiles)
         return mol is not None
-    except Exception as e:
+    except (
+        TypeError,
+        ValueError,
+        RuntimeError,
+    ) as e:  # non-str input / RDKit C++ errors
         logger.warning("Invalid SMILES %r (%s)", smiles, type(e).__name__)
         return False
 
 
-def normalize_smiles(smiles: str) -> Optional[str]:
+def normalize_smiles(smiles: str) -> str | None:
     """Normalize a SMILES string using RDKit."""
     try:
         mol = Chem.MolFromSmiles(smiles)
         if mol is None:
             return None
         return Chem.MolToSmiles(mol, isomericSmiles=True)
-    except Exception as e:
+    except (
+        TypeError,
+        ValueError,
+        RuntimeError,
+    ) as e:  # non-str input / RDKit C++ errors
         logger.warning("Could not normalize SMILES %r (%s)", smiles, type(e).__name__)
         return None
 
 
-def _flatten_askcos_product_list(products: Any) -> List[Any]:
+def _flatten_askcos_product_list(products: Any) -> list[Any]:
     """
     ASKCOS forward responses often wrap outcomes as [[{...}, {...}, ...]] (one inner list
     per query). Flatten one level so callers iterate over outcome dicts.
     """
     if not isinstance(products, list) or not products:
         return []
-    flat: List[Any] = []
+    flat: list[Any] = []
     for item in products:
         if isinstance(item, list):
             flat.extend(item)
@@ -77,7 +86,7 @@ def _flatten_askcos_product_list(products: Any) -> List[Any]:
     return flat
 
 
-def extract_product_info(product: Union[Dict[str, Any], str]) -> Dict[str, Any]:
+def extract_product_info(product: dict[str, Any] | str) -> dict[str, Any]:
     """Extract product information from ASKCOS outcome dicts or legacy shapes."""
     if isinstance(product, dict):
         smiles = product.get("smiles") or product.get("outcome") or ""
@@ -101,7 +110,7 @@ def extract_product_info(product: Union[Dict[str, Any], str]) -> Dict[str, Any]:
     }
 
 
-def _count_CHO(mol: Chem.Mol) -> Tuple[int, int, int]:
+def _count_CHO(mol: Chem.Mol) -> tuple[int, int, int]:
     c = h = o = 0
     for atom in mol.GetAtoms():
         z = atom.GetAtomicNum()
@@ -116,7 +125,7 @@ def _count_CHO(mol: Chem.Mol) -> Tuple[int, int, int]:
 
 def balance_o2_h2o(
     reactant_smiles: str, product_smiles: str
-) -> Optional[Tuple[float, float]]:
+) -> tuple[float, float] | None:
     """
     Stoichiometry R + a O2 + b H2O -> P with atom balance (C/H/O only).
     Returns (a, b) or None if carbon count differs or balance is infeasible.
@@ -138,8 +147,8 @@ def balance_o2_h2o(
 
 def balance_multi_product(
     reactant_smiles: str,
-    products: List[str],
-) -> Optional[Tuple[float, float]]:
+    products: list[str],
+) -> tuple[float, float] | None:
     """
     Stoichiometry R + a O2 + b H2O -> P1 + P2 + ... (C/H/O only).
     Carbon must be conserved (sum of C in products = reactant C).
@@ -173,7 +182,7 @@ def balance_multi_product(
 
 def delta_g_multi_product(
     reactant_norm: str,
-    product_norms: List[str],
+    product_norms: list[str],
     o2_mol: float,
     h2o_mol: float,
 ) -> float:
@@ -192,14 +201,19 @@ def delta_g_multi_product(
     return dg_j / 1000.0
 
 
-def _gf_j_per_mol(smiles: str) -> Optional[float]:
+def _gf_j_per_mol(smiles: str) -> float | None:
     """Standard Gibbs formation energy (J/mol) from thermo; None if unavailable."""
     try:
         c = Chemical(smiles)
         g = getattr(c, "Gf", None)
-        if g is not None:
+        if g is not None and math.isfinite(float(g)):
             return float(g)
-    except Exception as error:
+    except (
+        ValueError,
+        TypeError,
+        KeyError,
+        ArithmeticError,
+    ) as error:  # thermo: unknown id -> ValueError
         logger.warning(
             "Thermochemistry lookup failed for SMILES %r (%s)",
             smiles,
@@ -216,8 +230,8 @@ def _gf_water_j_per_mol() -> float:
     return float(c.Gf)
 
 
-def _canonical_set_from_patterns(patterns: List[str]) -> Set[str]:
-    out: Set[str] = set()
+def _canonical_set_from_patterns(patterns: list[str]) -> set[str]:
+    out: set[str] = set()
     for p in patterns:
         n = normalize_smiles(p)
         if n:
@@ -233,9 +247,7 @@ def is_fully_oxidized(smiles: str) -> bool:
     n = normalize_smiles(smiles)
     if n is None:
         return False
-    if n in _FULLY_OXIDIZED_CANONICAL:
-        return True
-    return False
+    return n in _FULLY_OXIDIZED_CANONICAL
 
 
 def send_askcs_forward_synthesis(
@@ -243,8 +255,8 @@ def send_askcs_forward_synthesis(
     reagent: str = "O=O",
     max_retries: int = 3,
     retry_delay: int = 5,
-    base_url: Optional[str] = None,
-) -> Dict[str, Any]:
+    base_url: str | None = None,
+) -> dict[str, Any]:
     """Send request to ASKCOS API with retry logic and log full response."""
     bu = (base_url or ASKCOS_BASE_URL).rstrip("/")
     endpoint = ASKCOS_ENDPOINT
@@ -317,7 +329,7 @@ def send_askcs_forward_synthesis(
                         continue
                     return {
                         "success": False,
-                        "error": f"Invalid JSON response: {str(e)}",
+                        "error": f"Invalid JSON response: {e!s}",
                         "original_smiles": smiles,
                         "normalized_smiles": normalized_smiles,
                         "products": [],
@@ -342,7 +354,7 @@ def send_askcs_forward_synthesis(
                 continue
             return {
                 "success": False,
-                "error": f"Request failed: {str(e)}",
+                "error": f"Request failed: {e!s}",
                 "original_smiles": smiles,
                 "normalized_smiles": normalized_smiles,
                 "products": [],
@@ -365,14 +377,14 @@ def recursive_combustion(
     depth: int,
     cum_prob: float,
     cum_delta_g_kj: float,
-    visited: Set[str],
+    visited: set[str],
     *,
     max_depth: int,
     prob_threshold: float,
     max_products: int,
     base_url: str,
     combine_products_in_step: bool = False,
-) -> List[Tuple[List[str], float, float]]:
+) -> list[tuple[list[str], float, float]]:
     """
     Returns list of (pathway_segment_list, cumulative_probability, cumulative_delta_g_kj_per_mol).
     Each segment is a SMILES string or \"P1 + P2 + ...\" for a multi-product step.
@@ -391,7 +403,7 @@ def recursive_combustion(
     if not result["success"] or not result["products"]:
         return [([n], cum_prob, cum_delta_g_kj)]
 
-    products_sorted: List[Tuple[float, str]] = []
+    products_sorted: list[tuple[float, str]] = []
     for product in result["products"][:max_products]:
         inf = extract_product_info(product)
         ps = (inf.get("product_smiles") or "").strip()
@@ -401,7 +413,7 @@ def recursive_combustion(
         products_sorted.append((pr, ps))
     products_sorted.sort(key=lambda x: -x[0])
 
-    valid: List[Tuple[float, str, str]] = []
+    valid: list[tuple[float, str, str]] = []
     for pr, ps in products_sorted:
         if pr < prob_threshold:
             continue
@@ -413,7 +425,7 @@ def recursive_combustion(
     if not valid:
         return [([n], cum_prob, cum_delta_g_kj)]
 
-    out: List[Tuple[List[str], float, float]] = []
+    out: list[tuple[list[str], float, float]] = []
 
     if combine_products_in_step:
         norms = [t[2] for t in valid]
@@ -625,7 +637,7 @@ def process_smiles_iterative(
     if "smiles" not in df.columns:
         raise ValueError("CSV file must contain a 'smiles' column")
 
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     total = len(df)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 
@@ -801,7 +813,7 @@ def main() -> None:
         help="Directory for pathway PNGs when using --visualize.",
     )
     args = parser.parse_args()
-    handlers: List[logging.Handler] = [logging.StreamHandler()]
+    handlers: list[logging.Handler] = [logging.StreamHandler()]
     if args.log_file:
         try:
             handlers.append(logging.FileHandler(args.log_file, encoding="utf-8"))

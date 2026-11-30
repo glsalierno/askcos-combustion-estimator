@@ -14,7 +14,7 @@ This guide provides step-by-step instructions to install and run the ASKCOS API 
   - Install Docker: Follow **[Docker's Linux Installation Guide](https://docs.docker.com/engine/install/ubuntu/)** (or your distro's equivalent).
   - Install Docker Compose: `sudo apt install docker-compose` (or via pip: `pip install docker-compose`).
 - **Git**: `sudo apt install git`.
-- **Python 3.8+**: For any local scripting, but not strictly needed for ASKCOS itself.
+- **Python 3.11+**: For any local scripting, but not strictly needed for ASKCOS itself.
 - **Internet Access**: Required for downloading Docker images and models.
 
 ## Step 1: Clone the ASKCOS Repository
