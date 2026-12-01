@@ -1,5 +1,5 @@
 # Runtime dependencies (pinned). Tests & tooling: pip install -r requirements-dev.txt
-requests==2.33.0
+requests==2.34.2
 pandas==3.1.1
 rdkit==2026.9.2
 thermo==0.6.1
