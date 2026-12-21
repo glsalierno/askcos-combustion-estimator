@@ -54,3 +54,11 @@ repos:
           - --cov=.
           - --cov-config=.coveragerc
         pass_filenames: false
+
+  - repo: local
+    hooks:
+      - id: path-hygiene
+        name: path-hygiene (machine names / local paths)
+        entry: python3 .github/scripts/check_path_hygiene.py --hook
+        language: system
+        stages: [pre-commit, pre-push]

@@ -17,3 +17,9 @@ monitor_run.nohup.out
 output_iterative_*.csv
 output_reactivity_*_run_*.csv
 batch_smiles_n100.csv
+
+# Local configs & secrets
+.env
+.env.local
+config.local.*
+*.local.*
