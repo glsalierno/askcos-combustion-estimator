@@ -11,6 +11,9 @@ from thermo import Chemical
 
 logger = logging.getLogger(__name__)
 
+DEFAULT_INPUT_CSV = "output_reactivity_oxygen_20250505_150317.csv"
+DEFAULT_OUTPUT_CSV = "delta_gf_values.csv"
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -21,6 +24,31 @@ def main() -> None:
         default="INFO",
     )
     parser.add_argument("--log-file", type=Path, help="Also append logs to this file.")
+    parser.add_argument(
+        "input_csv",
+        nargs="?",
+        type=Path,
+        default=None,
+        help=(
+            "Prediction output CSV to read (columns original_smiles and product_smiles). "
+            f"Default: {DEFAULT_INPUT_CSV}"
+        ),
+    )
+    parser.add_argument(
+        "-i",
+        "--input",
+        dest="input_option",
+        type=Path,
+        default=None,
+        help="Same as the positional input_csv.",
+    )
+    parser.add_argument(
+        "-o",
+        "--output",
+        type=Path,
+        default=Path(DEFAULT_OUTPUT_CSV),
+        help=f"CSV to write (default: {DEFAULT_OUTPUT_CSV}).",
+    )
     args = parser.parse_args()
     handlers: list[logging.Handler] = [logging.StreamHandler()]
     if args.log_file:
@@ -34,8 +62,18 @@ def main() -> None:
         handlers=handlers,
     )
 
+    if args.input_csv is not None and args.input_option is not None:
+        parser.error(
+            "Give the input CSV either as a positional argument or with --input, not both."
+        )
+    input_csv = args.input_option or args.input_csv or Path(DEFAULT_INPUT_CSV)
+    if not input_csv.is_file():
+        parser.error(
+            f"Input CSV not found: {input_csv.name}. Pass the prediction output CSV as an argument."
+        )
+
     # Read the CSV file
-    data = pd.read_csv("output_reactivity_oxygen_20250505_150317.csv")
+    data = pd.read_csv(input_csv)
 
     # Collect all unique SMILES (input and products)
     unique_smiles = set()
@@ -97,8 +135,8 @@ def main() -> None:
 
     # Save to CSV
     delta_gf_df = pd.DataFrame(delta_gf_data)
-    delta_gf_df.to_csv("delta_gf_values.csv", index=False)
-    logger.info("Saved Delta Gf values to delta_gf_values.csv")
+    delta_gf_df.to_csv(args.output, index=False)
+    logger.info("Saved Delta Gf values to %s", args.output.name)
 
 
 if __name__ == "__main__":
