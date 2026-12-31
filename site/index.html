@@ -5,8 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ASKCOS Combustion Estimator — Predict combustion products and estimate the Gibbs free energy of combustion</title>
   <meta name="description" content="Python tool that calls a local ASKCOS API to predict oxidation products for organic compounds and estimate the Gibbs free energy of combustion, in batch from a CSV list of SMILES.">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#070b12" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f7f9fb" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="https://glsalierno.github.io/askcos-combustion-estimator/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ASKCOS Combustion Estimator">
+  <meta property="og:title" content="ASKCOS Combustion Estimator — Predict combustion products and estimate the Gibbs free energy of combustion">
+  <meta property="og:description" content="Python tool that calls a local ASKCOS API to predict oxidation products for organic compounds and estimate the Gibbs free energy of combustion, in batch from a CSV list of SMILES.">
+  <meta property="og:url" content="https://glsalierno.github.io/askcos-combustion-estimator/">
+  <meta property="og:image" content="https://glsalierno.github.io/askcos-combustion-estimator/assets/og-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ASKCOS Combustion Estimator — Predict combustion products and estimate the Gibbs free energy of combustion">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ASKCOS Combustion Estimator — Predict combustion products and estimate the Gibbs free energy of combustion">
+  <meta name="twitter:description" content="Python tool that calls a local ASKCOS API to predict oxidation products for organic compounds and estimate the Gibbs free energy of combustion, in batch from a CSV list of SMILES.">
+  <meta name="twitter:image" content="https://glsalierno.github.io/askcos-combustion-estimator/assets/og-preview.png">
+  <meta name="twitter:image:alt" content="ASKCOS Combustion Estimator — Predict combustion products and estimate the Gibbs free energy of combustion">
+  <link rel="preload" href="vendor/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="vendor/pico-2.1.1.jade.min.css">
   <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -28,6 +48,7 @@
 
   <main id="main">
     <section class="intro" aria-labelledby="title">
+      <div class="hero-glow" aria-hidden="true"></div>
       <div class="wrap intro-grid solo">
         <div>
           <p class="release-line"><a class="version" href="https://github.com/glsalierno/askcos-combustion-estimator/releases/tag/v2.0.0">v2.0.0</a></p>
@@ -78,14 +99,14 @@
           <div class="commands">
             <div class="terminal">
               <h4>Clone and install</h4>
-              <pre tabindex="0" role="region" aria-label="Clone and install commands"><code>git clone https://github.com/glsalierno/askcos-combustion-estimator.git
+              <div class="codeblock"><button type="button" class="copy-btn" data-copy hidden aria-label="Copy Clone and install commands">Copy</button><pre tabindex="0" role="region" aria-label="Clone and install commands"><code>git clone https://github.com/glsalierno/askcos-combustion-estimator.git
 cd askcos-combustion-estimator
-pip install -r requirements.txt</code></pre>
+pip install -r requirements.txt</code></pre></div>
             </div>
             <div class="terminal">
               <h4>Iterative mode</h4>
-              <pre tabindex="0" role="region" aria-label="Iterative mode commands"><code>python process_reactivity_oxygen.py --iterative -i DFP_smiles.csv -o pathways_out \
-  --max-depth 5 --prob-threshold 0.01 --askcos-url http://127.0.0.1</code></pre>
+              <div class="codeblock"><button type="button" class="copy-btn" data-copy hidden aria-label="Copy Iterative mode commands">Copy</button><pre tabindex="0" role="region" aria-label="Iterative mode commands"><code>python process_reactivity_oxygen.py --iterative -i DFP_smiles.csv -o pathways_out \
+  --max-depth 5 --prob-threshold 0.01 --askcos-url http://127.0.0.1</code></pre></div>
             </div>
           </div>
           <p class="note">Input CSV files must include a column named <code>smiles</code>. After a prediction run, <code>python calculate_delta_gf.py</code> computes ΔG<sub>f</sub> for the unique SMILES with the <code>thermo</code> package.</p>
@@ -201,6 +222,19 @@ pip install -r requirements.txt</code></pre>
           <ul class="citation-links">
             <li><span>v2.0.0 DOI</span><a href="https://doi.org/10.5281/zenodo.19964369">10.5281/zenodo.19964369</a></li>
           </ul>
+
+          <div class="codeblock citation-bib">
+            <p class="codeblock-label" id="bibtex-label">BibTeX</p>
+            <button type="button" class="copy-btn" data-copy hidden aria-label="Copy BibTeX citation">Copy</button>
+            <pre tabindex="0" role="region" aria-labelledby="bibtex-label"><code>@software{salierno_askcos_combustion_estimator_2026,
+  author  = {Salierno, Gabriel},
+  title   = {{ASKCOS Combustion Estimator}},
+  year    = {2026},
+  version = {2.0.0},
+  doi     = {10.5281/zenodo.19964369},
+  url     = {https://github.com/glsalierno/askcos-combustion-estimator}
+}</code></pre>
+          </div>
         </div>
       </div>
     </section>
@@ -219,5 +253,6 @@ pip install -r requirements.txt</code></pre>
       </nav>
     </div>
   </footer>
+  <script src="site.js" defer></script>
 </body>
 </html>
