@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASKCOS Combustion Estimator — Predict combustion products and estimate the Gibbs free energy of combustion</title>
+  <meta name="description" content="Python tool that calls a local ASKCOS API to predict oxidation products for organic compounds and estimate the Gibbs free energy of combustion, in batch from a CSV list of SMILES.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#main">ASKCOS Combustion Estimator</a>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="#download">Download</a></li>
+          <li><a href="#workflow">How it works</a></li>
+          <li><a href="#docs">Documentation</a></li>
+          <li><a href="#examples">Examples</a></li>
+          <li><a href="#cite">Citation</a></li>
+          <li><a href="https://github.com/glsalierno/askcos-combustion-estimator">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="intro" aria-labelledby="title">
+      <div class="wrap intro-grid solo">
+        <div>
+          <p class="release-line"><a class="version" href="https://github.com/glsalierno/askcos-combustion-estimator/releases/tag/v2.0.0">v2.0.0</a></p>
+          <h1 id="title">ASKCOS Combustion Estimator</h1>
+          <p class="summary">Predict oxidation products for organic compounds and estimate the <strong>Gibbs free energy of combustion</strong> with a local <strong>ASKCOS</strong> API. Built for batch processing of a CSV list of SMILES.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#download">Get the code</a>
+            <a class="btn" href="https://github.com/glsalierno/askcos-combustion-estimator#readme">Read the docs</a>
+            <a class="btn" href="https://github.com/glsalierno/askcos-combustion-estimator">View source</a>
+          </div>
+          <p class="intro-meta">Python 3.11 or higher · Requires a local ASKCOS server · MIT-licensed software</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="download" aria-labelledby="download-title">
+      <div class="wrap">
+        <div class="block-head">
+          <p class="kicker">Latest release · May 1, 2026</p>
+          <h2 id="download-title">Get ASKCOS Combustion Estimator v2.0.0</h2>
+          <p>The v2.0.0 release adds iterative combustion modeling: recursive ASKCOS calls along oxidation pathways, one row per pathway with branch probabilities and cumulative ΔG. The release has no separate download files, so the source archives are the release downloads.</p>
+        </div>
+        <div class="cards">
+          <article class="cardlet featured">
+            <p class="tag">Recommended</p>
+            <h3>Source .zip</h3>
+            <p>GitHub source archive for the v2.0.0 tag.</p>
+            <p class="card-end"><a href="https://github.com/glsalierno/askcos-combustion-estimator/archive/refs/tags/v2.0.0.zip">Download source .zip →</a></p>
+          </article>
+          <article class="cardlet">
+            <p class="tag">Source release</p>
+            <h3>Source .tar.gz</h3>
+            <p>The same v2.0.0 source as a gzip-compressed archive.</p>
+            <p class="card-end"><a href="https://github.com/glsalierno/askcos-combustion-estimator/archive/refs/tags/v2.0.0.tar.gz">Download source .tar.gz →</a></p>
+          </article>
+          <article class="cardlet">
+            <p class="tag">Repository</p>
+            <h3>Clone with git</h3>
+            <p>Clone the repository to follow the default branch.</p>
+            <p class="card-end"><a href="https://github.com/glsalierno/askcos-combustion-estimator">Open the repository →</a></p>
+          </article>
+        </div>
+        <p class="note"><a href="https://github.com/glsalierno/askcos-combustion-estimator/releases/tag/v2.0.0">v2.0.0 release notes</a> · <a href="https://github.com/glsalierno/askcos-combustion-estimator/releases">All releases</a></p>
+
+        <div class="install" id="install">
+          <h3>Install and run</h3>
+          <p>Install and start a local ASKCOS server before running predictions. See the <a href="https://github.com/glsalierno/askcos-combustion-estimator/blob/main/ASKCOS_INSTALLATION.md">ASKCOS installation notes</a>.</p><p>From a clone:</p>
+          <div class="commands">
+            <div class="terminal">
+              <h4>Clone and install</h4>
+              <pre tabindex="0" role="region" aria-label="Clone and install commands"><code>git clone https://github.com/glsalierno/askcos-combustion-estimator.git
+cd askcos-combustion-estimator
+pip install -r requirements.txt</code></pre>
+            </div>
+            <div class="terminal">
+              <h4>Iterative mode</h4>
+              <pre tabindex="0" role="region" aria-label="Iterative mode commands"><code>python process_reactivity_oxygen.py --iterative -i DFP_smiles.csv -o pathways_out \
+  --max-depth 5 --prob-threshold 0.01 --askcos-url http://127.0.0.1</code></pre>
+            </div>
+          </div>
+          <p class="note">Input CSV files must include a column named <code>smiles</code>. After a prediction run, <code>python calculate_delta_gf.py</code> computes ΔG<sub>f</sub> for the unique SMILES with the <code>thermo</code> package.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block block-tint" id="workflow" aria-labelledby="workflow-title">
+      <div class="wrap">
+        <div class="block-head">
+          <p class="kicker">How it works</p>
+          <h2 id="workflow-title">From a SMILES list to oxidation products and ΔG</h2>
+          <p>Combustion is treated as reaction with molecular oxygen. The original mode sends one ASKCOS request per compound; iterative mode follows oxidation pathways.</p>
+        </div>
+        <ol class="steps steps-4">
+          <li><h3>Prepare a SMILES list</h3><p>Supply a CSV file with a column named <code>smiles</code>.</p></li>
+          <li><h3>Predict oxidation products</h3><p>The ASKCOS API predicts up to three candidate oxidation products per input SMILES.</p></li>
+          <li><h3>Follow pathways (optional)</h3><p>Iterative mode re-invokes ASKCOS on successive products until a fully oxidized terminal, <code>--max-depth</code>, or <code>--prob-threshold</code> stops expansion.</p></li>
+          <li><h3>Compute ΔGf</h3><p>Standard Gibbs free energies of formation are computed with the <code>thermo</code> package, and ΔG of combustion follows from those values.</p></li>
+        </ol>
+        <figure class="diagram">
+          <svg class="wide" viewBox="0 0 1080 130" role="img" aria-labelledby="dg-w-t dg-w-d">
+<title id="dg-w-t">Workflow</title>
+<desc id="dg-w-d">SMILES CSV then ASKCOS API then Pathways then ΔG values</desc>
+<defs><marker id="arr-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow" d="M0 0 L10 5 L0 10Z"/></marker></defs>
+<rect class="dg-main" x="10.0" y="22" width="239.5" height="86" rx="12"/>
+<text class="dg-title" x="129.8" y="58">SMILES CSV</text>
+<text class="dg-sub" x="129.8" y="84">Batch input</text>
+<path class="dg-line" d="M249.5 65 H279.5" marker-end="url(#arr-w)"/>
+<rect class="dg-box" x="283.5" y="22" width="239.5" height="86" rx="12"/>
+<text class="dg-title" x="403.2" y="58">ASKCOS API</text>
+<text class="dg-sub" x="403.2" y="84">Oxidation products</text>
+<path class="dg-line" d="M523.0 65 H553.0" marker-end="url(#arr-w)"/>
+<rect class="dg-box" x="557.0" y="22" width="239.5" height="86" rx="12"/>
+<text class="dg-title" x="676.8" y="58">Pathways</text>
+<text class="dg-sub" x="676.8" y="84">Optional iterative mode</text>
+<path class="dg-line" d="M796.5 65 H826.5" marker-end="url(#arr-w)"/>
+<rect class="dg-main" x="830.5" y="22" width="239.5" height="86" rx="12"/>
+<text class="dg-title" x="950.2" y="58">ΔG values</text>
+<text class="dg-sub" x="950.2" y="84">thermo package</text>
+</svg>
+<svg class="narrow" viewBox="0 0 320 430" role="img" aria-labelledby="dg-n-t dg-n-d">
+<title id="dg-n-t">Workflow</title>
+<desc id="dg-n-d">SMILES CSV then ASKCOS API then Pathways then ΔG values</desc>
+<defs><marker id="arr-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow" d="M0 0 L10 5 L0 10Z"/></marker></defs>
+<rect class="dg-main" x="10" y="10" width="300" height="70" rx="12"/>
+<text class="dg-title" x="160" y="39">SMILES CSV</text>
+<text class="dg-sub" x="160" y="63">Batch input</text>
+<path class="dg-line" d="M160 80 V111" marker-end="url(#arr-n)"/>
+<rect class="dg-box" x="10" y="115" width="300" height="70" rx="12"/>
+<text class="dg-title" x="160" y="144">ASKCOS API</text>
+<text class="dg-sub" x="160" y="168">Oxidation products</text>
+<path class="dg-line" d="M160 185 V216" marker-end="url(#arr-n)"/>
+<rect class="dg-box" x="10" y="220" width="300" height="70" rx="12"/>
+<text class="dg-title" x="160" y="249">Pathways</text>
+<text class="dg-sub" x="160" y="273">Optional iterative mode</text>
+<path class="dg-line" d="M160 290 V321" marker-end="url(#arr-n)"/>
+<rect class="dg-main" x="10" y="325" width="300" height="70" rx="12"/>
+<text class="dg-title" x="160" y="354">ΔG values</text>
+<text class="dg-sub" x="160" y="378">thermo package</text>
+</svg>
+          <figcaption>Workflow as described in the README scope and usage sections.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="block" id="docs" aria-labelledby="docs-title">
+      <div class="wrap">
+        <div class="block-head">
+          <p class="kicker">Guides and reference</p>
+          <h2 id="docs-title">Documentation</h2>
+          <p>Installation, usage, validation, and project notes.</p>
+        </div>
+        <ul class="doc-list">
+          <li><a href="https://github.com/glsalierno/askcos-combustion-estimator#readme"><div><strong>README</strong><span>Scope, installation, usage, and limitations.</span></div></a></li>
+          <li><a href="https://github.com/glsalierno/askcos-combustion-estimator/blob/main/ASKCOS_INSTALLATION.md"><div><strong>ASKCOS installation</strong><span>Notes for running the required local ASKCOS server.</span></div></a></li>
+          <li><a href="https://github.com/glsalierno/askcos-combustion-estimator/blob/main/validation/README.md"><div><strong>Validation</strong><span>Benchmark scripts and the parity plot.</span></div></a></li>
+          <li><a href="https://github.com/glsalierno/askcos-combustion-estimator/blob/main/CONTRIBUTING.md"><div><strong>Contributing</strong><span>Environment setup, style, tests, and coverage.</span></div></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="block block-tint" id="examples" aria-labelledby="examples-title">
+      <div class="wrap">
+        <div class="block-head">
+          <p class="kicker">Examples and templates</p>
+          <h2 id="examples-title">Bundled input and output samples</h2>
+          <p>The examples folder holds a minimal batch input and sample outputs. The README notes that numbers in the original-mode sample are not from a live run.</p>
+        </div>
+        <div class="cards single">
+          <article class="cardlet list-card">
+            <h3>Examples</h3>
+            <p>Files described in the examples README.</p>
+            <ul class="file-list">
+              <li><a href="https://github.com/glsalierno/askcos-combustion-estimator/blob/main/examples/input_smiles.csv">input_smiles.csv</a><span>Minimal batch input with one smiles column.</span></li>
+              <li><a href="https://github.com/glsalierno/askcos-combustion-estimator/blob/main/examples/sample_output_original.csv">sample_output_original.csv</a><span>Original mode: ranked products per row.</span></li>
+              <li><a href="https://github.com/glsalierno/askcos-combustion-estimator/blob/main/examples/sample_output_iterative.csv">sample_output_iterative.csv</a><span>Iterative mode: one row per pathway.</span></li>
+              <li><a href="https://github.com/glsalierno/askcos-combustion-estimator/blob/main/examples/sample_delta_gf.csv">sample_delta_gf.csv</a><span>Shape of the calculate_delta_gf.py output.</span></li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="cite" aria-labelledby="cite-title">
+      <div class="wrap">
+        <div class="block-head">
+          <p class="kicker">Cite this software</p>
+          <h2 id="cite-title">Citation</h2>
+        </div>
+        <div class="citation">
+          <p class="citation-note">Zenodo archives each GitHub release under its own DOI. For v2.0.0, cite the software record:</p>
+          <ul class="citation-links">
+            <li><span>v2.0.0 DOI</span><a href="https://doi.org/10.5281/zenodo.19964369">10.5281/zenodo.19964369</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom">
+    <div class="wrap bottom-inner">
+      <div>
+        <p class="bottom-title">ASKCOS Combustion Estimator v2.0.0</p>
+        <p>Software released under the <a href="https://github.com/glsalierno/askcos-combustion-estimator/blob/main/LICENSE">MIT License</a>.</p>
+      </div>
+      <nav class="bottom-links" aria-label="Contact and project links">
+        <a href="https://github.com/glsalierno/askcos-combustion-estimator/issues">Contact via GitHub comment</a>
+        <a href="https://orcid.org/0000-0002-2903-0575">ORCID</a>
+        <a href="https://github.com/glsalierno/askcos-combustion-estimator/issues/new">Open a new issue</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

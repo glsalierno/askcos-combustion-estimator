@@ -7,6 +7,8 @@
 > ⚠️ **Requires a fully operational local ASKCOS instance**
 > This method calls the ASKCOS API. You must install and run ASKCOS (see [Installation](#installation)) before using the estimator.
 
+Landing page: [ASKCOS Combustion Estimator site](https://glsalierno.github.io/askcos-combustion-estimator/) (published from `site/` once GitHub Pages is enabled).
+
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![CI](https://github.com/glsalierno/askcos-combustion-estimator/actions/workflows/ci.yml/badge.svg)](https://github.com/glsalierno/askcos-combustion-estimator/actions/workflows/ci.yml)
