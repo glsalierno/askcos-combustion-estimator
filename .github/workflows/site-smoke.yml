@@ -22,7 +22,7 @@ jobs:
           persist-credentials: false
       - name: Build the Pages site
         run: python3 site/build_site.py
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       - name: Install Playwright (pinned) and pytest
