@@ -40,7 +40,7 @@ jobs:
           persist-credentials: false
       - name: Build the landing page
         run: python3 site/build_site.py
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
