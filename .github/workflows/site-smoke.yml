@@ -28,7 +28,7 @@ jobs:
       - name: Install Playwright (pinned) and pytest
         run: python -m pip install playwright==1.66.1 pytest-playwright==0.10.0 pytest==9.2.0
       - name: Cache the Chromium browser
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: ms-playwright-1.66.1-chromium-${{ runner.os }}
